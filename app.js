@@ -24,6 +24,12 @@ function load() {
   } catch (e) { loadError = true; return empty(); }
 }
 let db = load();
+// Una tantum: aggiorna le icone delle voci iniziali già salvate (non tocca quelle scelte da te).
+if (!loadError && db.habits && !db.ico2) {
+  const fix = [[/^fioretto/i,'🎯','📿'],[/^pianifica/i,'🗓️','📅'],[/^app\b/i,'📱','🧑‍💻'],[/^es\.\s*roberto/i,'💪','🏋️']];
+  for (const h of db.habits) for (const [r, old, nu] of fix) if (r.test(h.name) && h.icon === old) h.icon = nu;
+  db.ico2 = 1; try { localStorage.setItem('habit-v1', JSON.stringify(db)); } catch (e) {}
+}
 
 function save() {
   // Non sovrascrivere mai dati esistenti che non si riescono a leggere.
@@ -197,7 +203,10 @@ function pager(title, prev, next, nextOff) {
   const p = btn('‹', prev); p.ariaLabel = 'Precedente';
   return el('div', { className: 'row' }, p, text(title, 'grow', 'h1'), n);
 }
-const iconOf = h => h.icon || [...h.name.trim()][0].toUpperCase();
+const AUTO = [[/occhi/i,'👁️'],[/lettur|libro|leggi/i,'📖'],[/\bes\.|esercizi|allenam|palestra|pesi/i,'🏋️'],[/\bapp\b|pc\b|computer|lavor/i,'🧑‍💻'],
+  [/medita|visualizz/i,'🧘'],[/calcio|gol|assist|partita/i,'⚽'],[/fioretto/i,'📿'],[/portafoglio|azion|invest|rendiment/i,'📈'],[/vittori/i,'🏆'],[/nonn/i,'👵'],[/piani/i,'📅'],[/aiut/i,'🤝'],
+  [/principess/i,'👑'],[/stare bene/i,'😊'],[/acqua|bere/i,'💧'],[/dorm|sonno/i,'😴'],[/corsa|corri/i,'🏃'],[/studi/i,'🎓']];
+const iconOf = h => h.icon || (AUTO.find(([r]) => r.test(h.name)) || [])[1] || [...h.name.trim()][0].toUpperCase();
 function habitButton(h, date) {
   const key = keyFor(h, date), on = isDone(h, key), s = streak(h);
   const unit = h.type === 'daily' ? ['giorno', 'giorni'] : ['settimana', 'settimane'];
@@ -465,7 +474,14 @@ function pickFile() {
 }
 
 function viewAltro() {
-  return [head(text('Abitudini', '', 'h1')), quickAdd(), ...sorted(db.habits).map(habitItem),
+  const group = (type, label) => {
+    const list = sorted(db.habits.filter(h => h.type === type)), k = 'g-' + type;
+    const g = el('details', { className: 'grp', open: openCards.has(k) },
+      el('summary', { textContent: `${label} (${list.length})` }), ...list.map(habitItem));
+    g.addEventListener('toggle', () => g.open ? openCards.add(k) : openCards.delete(k));
+    return g;
+  };
+  return [head(text('Abitudini', '', 'h1')), quickAdd(), group('daily', 'Giornaliere'), group('weekly', 'Settimanali'),
     text('Dati', '', 'h2'),
     el('div', { className: 'card' },
       text('Salvataggio automatico su questo iPhone a ogni tocco. Se elimini l\'icona o i dati del sito, li perdi: serve il backup.'),

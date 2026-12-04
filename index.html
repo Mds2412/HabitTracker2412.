@@ -65,6 +65,9 @@ nav button.on{background:#3f2380;color:#f3effb;font-weight:800}
 #toast{position:fixed;bottom:64px;left:50%;transform:translateX(-50%);background:#4b2a93;color:#f6f3fc;font-weight:700;font-size:13px;border-radius:20px;padding:6px 14px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:2}
 #toast.show{opacity:1}
 .wide{width:100%;margin-top:8px;color:var(--ac-tx);font-weight:700}
+.grp{margin-top:10px}.grp>summary{list-style:none;cursor:pointer;min-height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;background:var(--card2);border-radius:14px;font-weight:700}
+.grp>summary::-webkit-details-marker{display:none}.grp>summary::after{content:'›';font-size:22px;color:var(--ac-tx);transition:transform .15s}.grp[open]>summary::after{transform:rotate(90deg)}
+.grp[open]>summary{margin-bottom:10px}
 .item{display:flex;align-items:flex-start;gap:8px}.item .del{min-width:54px;height:54px;background:var(--card)}
 .row>.primary{flex:1;padding:8px;font-size:14px}.huge{font-size:46px;font-weight:800;line-height:1.1;margin-top:4px}
 .year{width:100%;height:auto;margin:10px 0 6px}.year text{fill:var(--mut);font-size:10px}.year g{cursor:pointer}
