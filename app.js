@@ -505,3 +505,12 @@ document.addEventListener('visibilitychange', () => {
 render();
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+// Niente zoom (pizzico, doppio tocco, gesti Safari): l'app ha dimensioni fisse.
+for (const t of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(t, e => e.preventDefault());
+document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+let lastTap = 0;
+document.addEventListener('touchend', e => { const n = Date.now(); if (n - lastTap < 350 && e.target.closest('button, nav, #top')) e.preventDefault(); lastTap = n; }, { passive: false });
+// La pagina non deve mai scorrere fuori dal contenitore (né di lato).
+addEventListener('scroll', () => scrollTo(0, 0));
+scroller().addEventListener('scroll', () => { if (scroller().scrollLeft) scroller().scrollLeft = 0; });
